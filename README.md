@@ -11,6 +11,16 @@ Repository authorship and maintenance provenance is recorded in
 [`AUTHORS`](AUTHORS). Git history and reviewed pull requests preserve change
 chronology and contribution credit.
 
+## Tenant scope and evidence
+
+The shared contracts describe the tenant and resource scope attached to a bounded
+operation, its approval, and its receipt. The [control-plane guide](docs/CONTROL_PLANE_V0_3.md)
+explains that scope, while [example operations](examples/operation.json) and
+[call receipts](examples/call-receipt.json) show how it travels with a request
+and its result. The implementation owns authenticated tenant enforcement and
+its configured-environment evidence. Keep identifiable tenant records in the
+approved governed store described in [Governance](GOVERNANCE.md).
+
 ## Start with a result and its evidence
 
 Use Governance to make a result understandable to the next reviewer: what was
@@ -48,24 +58,6 @@ separate pinned Program profile to receive declared resource ownership,
 operation outcomes, and recovery state. It keeps configured execution and
 accountable acceptance visible as separate pending claims.
 
-## Current state
-
-The release line and the later evidence line answer different questions:
-
-| Coordinate | Current role | Read next |
-| --- | --- | --- |
-| Annotated `governance-v2.2.0` tag | Identifies the accepted Governance 2.2.0 source subject on the protected `main` release line | [`STATUS.md`](STATUS.md) for the time-bounded source snapshot and [`BRANCHING.md`](BRANCHING.md) for the lifecycle |
-| `develop` | Carries the later observed release receipt and accepted-source Governance Pages publication evidence | The [four orientation records](#orientation-records) at the `develop` coordinate |
-| Promotion-receipt projection family | Retains candidate standing while JSON Schema remains its validation authority | [`schema-projections/README.md`](schema-projections/README.md) |
-| Downstream repositories | Choose when Governance 2.2.0 adoption becomes material and validate their own representative records | [`docs/ADOPTION.md`](docs/ADOPTION.md) |
-
-The files in the tagged source tree describe the state that was knowable when
-the release subject formed. The same root record paths on `develop` carry the
-later observation. Read the four records from one branch coordinate at a time;
-when comparing the release subject with its later evidence, name both roles.
-This keeps the signed tag stable while current collaboration remains easy to
-recover.
-
 ## Choose your route
 
 | Task | Start here | Continue with |
@@ -101,6 +93,24 @@ make check
 Passing checks establish executable agreement at the inspected revision.
 Material suitability, hosted behavior, downstream adoption, and accountable
 acceptance retain their own reviews and evidence.
+
+## Current state
+
+The release line and the later evidence line answer different questions:
+
+| Coordinate | Current role | Read next |
+| --- | --- | --- |
+| Annotated `governance-v2.2.0` tag | Identifies the accepted Governance 2.2.0 source subject on the protected `main` release line | [`STATUS.md`](STATUS.md) for the time-bounded source snapshot and [`BRANCHING.md`](BRANCHING.md) for the lifecycle |
+| `develop` | Carries the later observed release receipt and accepted-source Governance Pages publication evidence | The [four orientation records](#orientation-records) at the `develop` coordinate |
+| Promotion-receipt projection family | Retains candidate standing while JSON Schema remains its validation authority | [`schema-projections/README.md`](schema-projections/README.md) |
+| Downstream repositories | Choose when Governance 2.2.0 adoption becomes material and validate their own representative records | [`docs/ADOPTION.md`](docs/ADOPTION.md) |
+
+The files in the tagged source tree describe the state that was knowable when
+the release subject formed. The same root record paths on `develop` carry the
+later observation. Read the four records from one branch coordinate at a time;
+when comparing the release subject with its later evidence, name both roles.
+This keeps the signed tag stable while current collaboration remains easy to
+recover.
 
 ## Orientation records
 
