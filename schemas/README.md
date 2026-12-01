@@ -36,7 +36,7 @@ validation.
 | [`effect.schema.json`](effect.schema.json) | Attributable state effect, evidence mode, digests, and recovery |
 | [`call-receipt.schema.json`](call-receipt.schema.json) | Caller, operation, boundary decision, approval, effect, result, and resource audit |
 | [`claim-veracity.schema.json`](claim-veracity.schema.json) | Claim status, source band, verification, limitations, and recheck triggers |
-| [`practitioner-probe.schema.json`](practitioner-probe.schema.json) | Five-level probe, technical core, review surfaces, scenarios, and instruction yield |
+| [`practitioner-probe.schema.json`](practitioner-probe.schema.json) | Proficiency ladder, technical core, review surfaces, scenarios, and instruction yield |
 | [`machine-node.schema.json`](machine-node.schema.json) | Non-authorizing machine orientation, provenance, campaigns, contracts, and consumers |
 | [`first-receipt.schema.json`](first-receipt.schema.json) | Compact entry orientation, evidence posture, source permissions, and handoff |
 | [`promotion-receipt.schema.json`](promotion-receipt.schema.json) | Candidate readiness and a later observation of the accepted tagged release subject |
@@ -113,7 +113,7 @@ instants in canonical UTC, and numeric values remain finite. Database contracts
 express native temporal and exact-numeric storage separately from interchange
 encoding.
 
-The repository's six-record database example check also reconciles key
+The repository's database example check also reconciles key
 membership, foreign-key column counts and declared target uniqueness,
 primary-key nullability, PostgreSQL numeric precision/scale, and each receipt
 phase's identity with its planned sequence. These are cross-record semantic

@@ -18,7 +18,7 @@ source bytes. A later release decision owns any standing change.
 
 ## Use
 
-`promotion-receipt/v1.0.0/` contains two authored records:
+`promotion-receipt/v1.0.0/` contains these authored records:
 
 - [`promotion-receipt.graphql`](promotion-receipt/v1.0.0/promotion-receipt.graphql)
   describes a read-only GraphQL interface for promotion-receipt inspection; and
