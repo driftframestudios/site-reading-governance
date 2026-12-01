@@ -200,7 +200,7 @@ can begin when a settled multi-phase procedure exists in this repository.
 | Comparative evidence | Fixtures, normalizers, paired runs, and divergence adjudication | Comparison record |
 | Site Reading Governance | Shared schemas, workflows, templates, and policy exports | Governance contract |
 
-Runtime code flows from the program specification into each implementation
+Shared meanings flow from the program specification into implementations
 through released, digest-pinned contracts. Learning returns through reviewed
 decision records. The actual implementation and simulated final state retain
 independent source histories.
