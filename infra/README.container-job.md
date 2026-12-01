@@ -36,7 +36,7 @@ uv run --isolated --no-project --python 3.12 --managed-python -- \
   python -m unittest discover -s tests -p 'test_container_*.py' -v
 ```
 
-The fixture tests cover exact context membership, declared byte digests, path/file boundaries, clean failure, retained output, and configuration. A configured run must additionally establish the selected platform and actual confinement, repeatable output, image/dependency findings, and a fresh secret canary. Base-image identity and vulnerability status are separate observations. Tagging remains held by the five-repository hardening gate until those results and independent review are accepted. Existing hosted triggers, private-history proofs, main review protection, and publication settings retain their owners.
+The fixture tests cover exact context membership, declared byte digests, path/file boundaries, clean failure, retained output, and configuration. A configured run must additionally establish the selected platform and actual confinement, repeatable output, image/dependency findings, and a fresh secret canary. Base-image identity and vulnerability status are separate observations. Tagging remains held by the constellation hardening gate until those results and independent review are accepted. Existing hosted triggers, private-history proofs, main review protection, and publication settings retain their owners.
 
 [Docker build secrets](https://docs.docker.com/build/building/secrets/) and [Compose service controls](https://docs.docker.com/reference/compose-file/services/) supply the upstream contract.
 
@@ -142,7 +142,7 @@ test-only. Git history, credentials, and daemon sockets stay outside the image.
 
 Use a clean, named source revision and an isolated Python 3.12 environment.
 Select fresh external context and dependency directories and an existing owned
-patch directory. The lock currently names three universal wheels: the YAML and
+patch directory. The lock names universal wheels for the YAML and
 GraphQL parsers plus the declared typing dependency. Downloading happens before
 the offline image build:
 
@@ -181,8 +181,7 @@ schema, mapped example, source catalog, GraphQL/coverage input, and scanned skil
 source is declared. Templates and CSS remain constants in the source-owned
 builder. Source-family omissions, changed prepared bytes, surplus prepared
 files/directories, and lock drift hold the job. Mapped examples pass their native
-schema-pair validator, including the administrative-assurance companion. Two
-explicit support inputs remain outside that Governance example map:
+schema-pair validator, including the administrative-assurance companion. Explicit support inputs remain outside that Governance example map:
 
 | Support input | Structural validation owner |
 | --- | --- |

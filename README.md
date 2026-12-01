@@ -1,7 +1,7 @@
 # Site Reading Governance
 
 Site Reading Governance is the shared rulebook and record format for a
-five-repository laboratory information management and electronic lab notebook
+laboratory information management and electronic lab notebook
 (LIMS/ELN) collaboration. It gives teams stable schemas, worked examples,
 release evidence, language rules, and review boundaries so a plan,
 implementation result, simulation, comparison, or acceptance decision can
@@ -81,7 +81,7 @@ python3 tools/validate_governance.py
 
 That command establishes the declared JSON schema, example, orientation,
 workflow, ruleset, release-receipt, and repository-route contracts it checks.
-The complete source-owned proof installs two exact, hash-locked parsers and
+The complete source-owned proof installs exact, hash-locked parsers and
 adds projection, language, secret-shape, and regression evidence:
 
 ```bash
