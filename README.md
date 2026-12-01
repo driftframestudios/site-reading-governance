@@ -101,20 +101,20 @@ The release line and the later evidence line answer different questions:
 | Coordinate | Current role | Read next |
 | --- | --- | --- |
 | Annotated `governance-v2.2.0` tag | Identifies the accepted Governance 2.2.0 source subject on the protected `main` release line | [`STATUS.md`](STATUS.md) for the time-bounded source snapshot and [`BRANCHING.md`](BRANCHING.md) for the lifecycle |
-| `develop` | Carries the later observed release receipt and accepted-source Governance Pages publication evidence | The [four orientation records](#orientation-records) at the `develop` coordinate |
+| `develop` | Carries the later observed release receipt and accepted-source Governance Pages publication evidence | The [orientation records](#orientation-records) at the `develop` coordinate |
 | Promotion-receipt projection family | Retains candidate standing while JSON Schema remains its validation authority | [`schema-projections/README.md`](schema-projections/README.md) |
 | Downstream repositories | Choose when Governance 2.2.0 adoption becomes material and validate their own representative records | [`docs/ADOPTION.md`](docs/ADOPTION.md) |
 
 The files in the tagged source tree describe the state that was knowable when
 the release subject formed. The same root record paths on `develop` carry the
-later observation. Read the four records from one branch coordinate at a time;
+later observation. Read the records from a single branch coordinate at a time;
 when comparing the release subject with its later evidence, name both roles.
 This keeps the signed tag stable while current collaboration remains easy to
 recover.
 
 ## Orientation records
 
-The four root JSON files form one re-entry set:
+The root JSON files form a re-entry set:
 
 | Record | Reader job | Authority boundary |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ distinction changes a decision.
 
 ## Collaboration guides
 
-Four repository-local skill contracts support bounded work:
+Repository-local skill contracts support bounded work:
 
 | Task | Guide | Declared standing |
 | --- | --- | --- |

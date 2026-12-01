@@ -263,9 +263,8 @@ surplus input rejection, projection drift, changed source/proof,
 observed dependency versions, partial output, real termination, collisions, and
 retention of prior context/output bytes.
 
-With the integrated assurance schema and a CNAME, the native site contains 44
-files and the job receipt covers 45 payload members, including the construction
-record. These exact inventory assertions accompany complete byte equality.
+The job receipt covers the generated site and its construction record. The
+focused checks compare the complete byte inventory.
 
 For configured acceptance, build the native site once and run two separately
 prepared contexts in isolated containers, then compare complete relative path

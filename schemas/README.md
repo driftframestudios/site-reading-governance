@@ -40,7 +40,7 @@ validation.
 | [`machine-node.schema.json`](machine-node.schema.json) | Non-authorizing machine orientation, provenance, campaigns, contracts, and consumers |
 | [`first-receipt.schema.json`](first-receipt.schema.json) | Compact entry orientation, evidence posture, source permissions, and handoff |
 | [`promotion-receipt.schema.json`](promotion-receipt.schema.json) | Candidate readiness and a later observation of the accepted tagged release subject |
-| [`simulated-receipt-closure.schema.json`](simulated-receipt-closure.schema.json) | Executable future-reality closure of all four substantive receipt families |
+| [`simulated-receipt-closure.schema.json`](simulated-receipt-closure.schema.json) | Executable future-reality closure of the substantive receipt families |
 | [`simulation-assumption.schema.json`](simulation-assumption.schema.json) | Time-bounded assumption, basis, owner, and falsifiers |
 | [`receipt.schema.json`](receipt.schema.json) | Environment-bound assurance evidence |
 | [`acceptance.schema.json`](acceptance.schema.json) | Scientific, Quality, Regulatory, and other accountable decisions |
@@ -72,7 +72,7 @@ and accountable acceptance.
   an explicit future gate.
 - Accepted receipts use observed evidence, organizational authority, and a
   named accountable approver.
-- A future-reality manifest can close all four substantive families inside the
+- A future-reality manifest can close the substantive families inside the
   simulation while environment-observed closure remains a separate evidence
   state.
 - Broad and irreversible operations require scoped approval before an
