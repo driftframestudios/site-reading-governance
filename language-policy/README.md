@@ -26,7 +26,7 @@ meaning, source fidelity, and author judgment remain with review.
 - [`corpus-v1.json`](corpus-v1.json) defines exact `should_flag`, `should_pass`,
   `exempt`, and `exemption_invalid` behavior across supported formats.
 - [`exemptions.json`](exemptions.json) contains findings that received an exact,
-  accountable, time-bounded exception. The current inventory is empty.
+  accountable, time-bounded exception.
 
 The repository-independent implementation is
 [`../tools/language_policy_core.py`](../tools/language_policy_core.py);

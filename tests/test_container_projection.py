@@ -55,8 +55,10 @@ class ProjectionTests(unittest.TestCase):
         self.dependencies.mkdir()
         self.wheels = []
         requirements = []
-        for name, version in (("graphql_core", "3.3.0"), ("ruamel_yaml", "0.19.1"), ("typing_extensions", "4.16.0")):
-            filename = f"{name}-{version}-py3-none-any.whl"
+        pins = projection.locked_packages((ROOT / "requirements-projections.txt").read_bytes())
+        for name, (version, _) in pins.items():
+            wheel_name = name.replace("-", "_")
+            filename = f"{wheel_name}-{version}-py3-none-any.whl"
             content = ("synthetic admission fixture: " + filename).encode()
             digest = sha256(content).hexdigest()
             (self.dependencies / filename).write_bytes(content)

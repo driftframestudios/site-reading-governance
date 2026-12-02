@@ -39,10 +39,10 @@ Before installation:
    administration; and
 6. inspect the active aggregate rule view after installation.
 
-The repository's 100–300 monthly runner-minute allocation supports one small
-pull-request proof. The manual Governance proof remains available through
+The [automation guide](../.github/AUTOMATION.md) owns the runner budget and
+hosted evidence posture. The manual Governance proof remains available through
 `ENABLE_GITHUB_ACTIONS=true`, explicit `confirm_run`, and manual dispatch. The
-two reusable workflows remain caller-owned `workflow_call` contracts.
+reusable workflows remain caller-owned `workflow_call` contracts.
 
 ## Verify
 
