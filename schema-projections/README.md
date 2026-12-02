@@ -14,7 +14,9 @@ coverage ledger records which constraints each representation carries directly
 and which remain with JSON Schema.
 
 Projection checks establish structural and semantic agreement with the selected
-source bytes. A later release decision owns any standing change.
+source bytes. The [Pages artifact verifier](../docs/GOVERNANCE_PAGES.md#artifact-contract)
+also checks the inventory against files declared by source. The promotion
+receipt establishes release standing.
 
 ## Use
 
