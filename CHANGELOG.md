@@ -6,6 +6,10 @@ The format follows Keep a Changelog, and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+- Admit projection files against declarations owned by source. Validate
+  example shapes before dependent semantic checks while preserving independent
+  findings for admitted records.
+
 - Add source-bound assurance and database lifecycle examples. Validate the
   complete projection example family before preparing the confined build.
 - Clarify tenant scope and the owners of schema, projection, and automation
