@@ -1,7 +1,7 @@
 # Site Reading Governance
 
 Site Reading Governance is the shared rulebook and record format for a
-five-repository laboratory information management and electronic lab notebook
+laboratory information management and electronic lab notebook
 (LIMS/ELN) collaboration. It gives teams stable schemas, worked examples,
 release evidence, language rules, and review boundaries so a plan,
 implementation result, simulation, comparison, or acceptance decision can
@@ -10,6 +10,16 @@ travel with its meaning and authority intact.
 Repository authorship and maintenance provenance is recorded in
 [`AUTHORS`](AUTHORS). Git history and reviewed pull requests preserve change
 chronology and contribution credit.
+
+## Tenant scope and evidence
+
+The shared contracts describe the tenant and resource scope attached to a bounded
+operation, its approval, and its receipt. The [control-plane guide](docs/CONTROL_PLANE_V0_3.md)
+explains that scope, while [example operations](examples/operation.json) and
+[call receipts](examples/call-receipt.json) show how it travels with a request
+and its result. The implementation owns authenticated tenant enforcement and
+its configured-environment evidence. Keep identifiable tenant records in the
+approved governed store described in [Governance](GOVERNANCE.md).
 
 ## Start with a result and its evidence
 
@@ -31,23 +41,22 @@ assurance extensions are owned by
 The shared administrative meanings stay with Program; Governance describes
 how evidence, review, recourse, and acceptance support their use.
 
-## Current state
+## Review an administrative evidence packet
 
-The release line and the later evidence line answer different questions:
+The [assurance guide](docs/ADMINISTRATIVE_ASSURANCE.md) receives digest-bound
+scenario, study, comparison, and capability records. Start with the local
+capability example, then use the optional upstream profile for a complete
+study. Each companion separates the proposed statement, evidence class,
+review authority, omitted dimensions, and correction route.
 
-| Coordinate | Current role | Read next |
-| --- | --- | --- |
-| Annotated `governance-v2.2.0` tag | Identifies the accepted Governance 2.2.0 source subject on the protected `main` release line | [`STATUS.md`](STATUS.md) for the time-bounded source snapshot and [`BRANCHING.md`](BRANCHING.md) for the lifecycle |
-| `develop` | Carries the later observed release receipt and accepted-source Governance Pages publication evidence | The [four orientation records](#orientation-records) at the `develop` coordinate |
-| Promotion-receipt projection family | Retains candidate standing while JSON Schema remains its validation authority | [`schema-projections/README.md`](schema-projections/README.md) |
-| Downstream repositories | Choose when Governance 2.2.0 adoption becomes material and validate their own representative records | [`docs/ADOPTION.md`](docs/ADOPTION.md) |
+The [runbook index](.agents/runbooks/index.md) routes population review,
+decision recourse, invalidation, and contract handoff. These source-level
+profiles prepare reviewed work; publication follows its tagged release gate.
 
-The files in the tagged source tree describe the state that was knowable when
-the release subject formed. The same root record paths on `develop` carry the
-later observation. Read the four records from one branch coordinate at a time;
-when comparing the release subject with its later evidence, name both roles.
-This keeps the signed tag stable while current collaboration remains easy to
-recover.
+The [database lifecycle receiver](docs/DATABASE_LIFECYCLE_ASSURANCE.md) uses a
+separate pinned Program profile to receive declared resource ownership,
+operation outcomes, and recovery state. It keeps configured execution and
+accountable acceptance visible as separate pending claims.
 
 ## Choose your route
 
@@ -58,7 +67,8 @@ recover.
 | Resume repository work | [`first-receipt.json`](first-receipt.json) and [`coordination-horizon.json`](coordination-horizon.json) | [`repository-reentry`](.agents/skills/repository-reentry/SKILL.md) |
 | Audit a schema release from source to retrieval | [`promotion-receipt.json`](promotion-receipt.json) | [`governance-schema-release-lineage`](.agents/skills/governance-schema-release-lineage/SKILL.md) and [`docs/GOVERNANCE_PAGES.md`](docs/GOVERNANCE_PAGES.md) |
 | Distinguish meaning, validation, release, delivery, and use | [`source-authority-mapping`](.agents/skills/source-authority-mapping/SKILL.md) | The [evidence and authority map](#evidence-and-authority) |
-| Review public or cross-repository wording | [`docs/NEGATION_AWARE_LANGUAGE.md`](docs/NEGATION_AWARE_LANGUAGE.md) | [`language-policy/README.md`](language-policy/README.md) and [`contextual-jargon-scan`](.agents/skills/contextual-jargon-scan/SKILL.md) |
+| Review a passage or qualify an author-feedback rule | [Run Vale on a passage](docs/AUTHOR_FEEDBACK.md#run-the-pinned-tool) | [Exercise the qualifier](docs/AUTHOR_FEEDBACK.md#test-the-qualifier) or use the [contextual jargon review](.agents/skills/contextual-jargon-scan/SKILL.md) |
+| Check the language requirements for candidate eligibility | [Negation-aware language](docs/NEGATION_AWARE_LANGUAGE.md) | [Deterministic language policy and qualification corpus](language-policy/README.md) |
 | Change schemas, documentation, or repository policy | [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`BRANCHING.md`](BRANCHING.md), [`SECURITY.md`](SECURITY.md), and [`rulesets/README.md`](rulesets/README.md) |
 
 ## Quickest proof
@@ -71,7 +81,7 @@ python3 tools/validate_governance.py
 
 That command establishes the declared JSON schema, example, orientation,
 workflow, ruleset, release-receipt, and repository-route contracts it checks.
-The complete source-owned proof installs two exact, hash-locked parsers and
+The complete source-owned proof installs exact, hash-locked parsers and
 adds projection, language, secret-shape, and regression evidence:
 
 ```bash
@@ -84,9 +94,24 @@ Passing checks establish executable agreement at the inspected revision.
 Material suitability, hosted behavior, downstream adoption, and accountable
 acceptance retain their own reviews and evidence.
 
+## Current state
+
+Choose the record that answers your question:
+
+| Coordinate | Current role | Read next |
+| --- | --- | --- |
+| Accepted schema edition | The signed tag identifies the accepted source | [Promotion receipt](promotion-receipt.json) |
+| Source proposed for promotion | Review changes to validation, projection, and guidance | [Promotion PR](https://github.com/driftframestudios/site-reading-governance/pull/59) |
+| Schema retrieval and delivery | Trace the edition or candidate to the artifact a reader receives | [Pages guide](docs/GOVERNANCE_PAGES.md) and [projection pilots](schema-projections/README.md) |
+| Downstream adoption | Each receiver selects an edition and validates representative records | [Adoption guide](docs/ADOPTION.md) |
+
+Read the tagged files to see the source a release accepted. Use the promotion
+receipt to recover its observed evidence and the Pages artifact to verify
+delivery. Each record identifies the revision it describes.
+
 ## Orientation records
 
-The four root JSON files form one re-entry set:
+The root JSON files form a re-entry set:
 
 | Record | Reader job | Authority boundary |
 | --- | --- | --- |
@@ -148,7 +173,7 @@ distinction changes a decision.
 
 ## Collaboration guides
 
-Four repository-local skill contracts support bounded work:
+Repository-local skill contracts support bounded work:
 
 | Task | Guide | Declared standing |
 | --- | --- | --- |
@@ -172,7 +197,7 @@ can begin when a settled multi-phase procedure exists in this repository.
 | Comparative evidence | Fixtures, normalizers, paired runs, and divergence adjudication | Comparison record |
 | Site Reading Governance | Shared schemas, workflows, templates, and policy exports | Governance contract |
 
-Runtime code flows from the program specification into each implementation
+Shared meanings flow from the program specification into implementations
 through released, digest-pinned contracts. Learning returns through reviewed
 decision records. The actual implementation and simulated final state retain
 independent source histories.

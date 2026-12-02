@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+from copy import deepcopy
 import importlib.util
+import io
 from hashlib import sha256
 import json
 import subprocess
@@ -869,6 +872,7 @@ class GovernancePackageTests(unittest.TestCase):
             "if: ${{ vars.ENABLE_GITHUB_ACTIONS == 'true' && inputs.confirm_run }}",
             author_job,
         )
+        self.assertIn("run: python3 .vale/qualify.py", author_job)
         self.assertIn("continue-on-error: true", author_job)
         self.assertIn(
             "VALE_ARCHIVE: vale_3.15.2_Linux_64-bit.tar.gz",
@@ -901,7 +905,7 @@ class GovernancePackageTests(unittest.TestCase):
             "default includes both warnings and suggestions",
             documentation,
         )
-        self.assertIn("CI requests `--minAlertLevel=warning`", documentation)
+        self.assertIn("`--minAlertLevel=warning`", documentation)
         self.assertIn(
             "vale --config=.vale.ini --no-global .",
             documentation,
@@ -1191,6 +1195,143 @@ class GovernancePackageTests(unittest.TestCase):
                     findings,
                 )
 
+    def _validate_changed_examples(self, changed):
+        original_load = validation.load_json
+
+        def load(path):
+            if Path(path).parent == validation.EXAMPLE_DIR and Path(path).name in changed:
+                return changed[Path(path).name]
+            return original_load(path)
+
+        with patch.object(validation, "load_json", side_effect=load):
+            return validation.validate_examples()
+
+    def test_example_admission_preserves_structural_findings_and_report(self) -> None:
+        cases = (
+            ("data-contract.json", "entities", None, ".entities"),
+            ("database-migration-plan.json", "phase_sequence", None, ".phase_sequence"),
+            ("data-reconciliation.json", "criteria", None, ".criteria"),
+            ("data-contract.json", None, [], ""),
+            ("data-contract.json", "database", None, ".database"),
+            ("data-contract.json", "entities", [None], ".entities[0]"),
+            ("database-migration-plan.json", "phase_sequence", [None], ".phase_sequence[0]"),
+            ("data-reconciliation.json", "criteria", [None], ".criteria[0]"),
+        )
+        for name, field, value, suffix in cases:
+            with self.subTest(document=name, field=field, value=value):
+                record = validation.load_json(validation.EXAMPLE_DIR / name)
+                if field is None:
+                    record = value
+                else:
+                    record[field] = value
+                before = deepcopy(record)
+                findings = self._validate_changed_examples({name: record})
+                self.assertTrue(any(
+                    item.path == f"examples/{name}{suffix}" and "must have type" in item.message
+                    for item in findings
+                ), findings)
+                self.assertEqual(record, before)
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    status = validation.report(findings)
+                self.assertEqual(status, 1)
+                self.assertIn(f"examples/{name}{suffix}", output.getvalue())
+                self.assertEqual(findings, self._validate_changed_examples({name: record}))
+
+    def test_example_cli_reports_malformed_record_with_independent_findings(self) -> None:
+        records = load_database_examples()
+        records["database-migration-plan.json"]["phase_sequence"] = None
+        records["data-contract.json"]["entities"][1]["constraints"][0]["referenced_entity_id"] = "ENTITY-UNKNOWN-001"
+        comparison = validation.load_json(validation.EXAMPLE_DIR / "comparison.json")
+        comparison["summary"]["total"] += 1
+        records["comparison.json"] = comparison
+        original_load = validation.load_json
+
+        def load(path):
+            if Path(path).parent == validation.EXAMPLE_DIR and Path(path).name in records:
+                return records[Path(path).name]
+            return original_load(path)
+
+        output = io.StringIO()
+        with patch.object(validation, "load_json", side_effect=load), patch.object(sys, "argv", ["validate_governance.py"]), redirect_stdout(output):
+            status = validation.main([])
+        self.assertEqual(status, 1)
+        self.assertIn("phase_sequence: value must have type array", output.getvalue())
+        self.assertIn("foreign-key target entity must resolve", output.getvalue())
+        self.assertIn("summary total must equal result count", output.getvalue())
+
+    def test_each_example_family_requires_structural_admission(self) -> None:
+        mapping = validation.load_json(validation.EXAMPLE_DIR / "example-map.json")["schema_map"]
+        for name in mapping:
+            with self.subTest(document=name):
+                findings = self._validate_changed_examples({name: None})
+                self.assertEqual(len(findings), 1, findings)
+                self.assertEqual(findings[0].path, f"examples/{name}")
+                self.assertIn("must have type object", findings[0].message)
+
+    def test_control_plane_findings_use_their_own_admitted_prerequisites(self) -> None:
+        for malformed, changed_name, field, value, message in (
+            ("effect.json", "bounded-caller.json", "authority_ceiling", "read",
+             "caller authority ceiling must cover the example operation effect"),
+            ("coordination-horizon.json", "first-receipt.json", "machine_node_id", "NODE-OTHER-001",
+             "Machine Node identifier must match the orientation receipt"),
+        ):
+            with self.subTest(malformed=malformed):
+                changed = validation.load_json(validation.EXAMPLE_DIR / changed_name)
+                changed[field] = value
+                self.assertEqual([], validation.SchemaValidator(
+                    validation.SCHEMA_DIR / changed_name.replace(".json", ".schema.json")
+                ).validate(changed))
+                findings = self._validate_changed_examples({malformed: None, changed_name: changed})
+                self.assertTrue(any(
+                    item.path == f"examples/{malformed}" and "must have type object" in item.message
+                    for item in findings
+                ), findings)
+                self.assertIn(message, [item.message for item in findings])
+
+    def test_admitted_database_faults_retain_cumulative_semantic_findings(self) -> None:
+        records = load_database_examples()
+        records["data-contract.json"]["entities"][1]["constraints"][0]["referenced_entity_id"] = "ENTITY-UNKNOWN-001"
+        records["database-migration-plan.json"]["phase_sequence"][0]["dependency_phase_ids"] = ["PHASE-CONTRACT-001"]
+        records["data-reconciliation.json"]["criteria"][1]["outcome"] = "failed"
+        records["database-release-manifest.json"]["data_contract"]["digest"] = "sha256:" + "0" * 64
+        before = deepcopy(records)
+        for name, record in records.items():
+            self.assertEqual([], validation.SchemaValidator(
+                validation.SCHEMA_DIR / name.replace(".json", ".schema.json")
+            ).validate(record))
+        findings = self._validate_changed_examples(records)
+        messages = [item.message for item in findings]
+        for message in (
+            "foreign-key target entity must resolve",
+            "each phase dependency must precede its dependent phase",
+            "passing reconciliation requires a passing result for every criterion",
+            "release manifest data-contract coordinate must match the contract example",
+        ):
+            self.assertIn(message, messages)
+        self.assertEqual(records, before)
+
+    def test_database_identity_ambiguity_preserves_local_findings(self) -> None:
+        records = load_database_examples()
+        contract = records["data-contract.json"]
+        duplicate = deepcopy(contract["entities"][0])
+        duplicate["fields"] = [duplicate["fields"][1]]
+        duplicate["primary_key_field_ids"] = [duplicate["fields"][0]["field_id"]]
+        contract["entities"].append(duplicate)
+        contract["entities"][0]["fields"][1]["physical_type"] = "text"
+        plan = records["database-migration-plan.json"]
+        repeated_phase = deepcopy(plan["phase_sequence"][0])
+        repeated_phase["sequence"] = 99
+        plan["phase_sequence"].append(repeated_phase)
+        findings = self._validate_changed_examples(records)
+        messages = [item.message for item in findings]
+        self.assertIn("entity identifiers must be unique", messages)
+        self.assertIn("migration phase identifiers must be unique", messages)
+        self.assertIn("PostgreSQL instant fields use timestamptz", messages)
+        # Ambiguous targets retain their duplicate finding; neither duplicate wins lookup.
+        self.assertNotIn("every foreign-key target field must resolve", messages)
+        self.assertNotIn("each phase dependency must precede its dependent phase", messages)
+
     def test_database_contract_resolves_native_primitives_and_foreign_keys(
         self,
     ) -> None:
@@ -1204,6 +1345,95 @@ class GovernancePackageTests(unittest.TestCase):
         messages = " ".join(item.message for item in findings)
         self.assertIn("PostgreSQL instant fields use timestamptz", messages)
         self.assertIn("foreign-key target field must resolve", messages)
+
+    def test_database_contract_requires_coherent_key_and_decimal_declarations(self) -> None:
+        def unequal_arity(entities):
+            entities[1]["constraints"][0]["field_ids"].append("FIELD-RESULT-ID-001")
+
+        def nonunique_target(entities):
+            field = dict(entities[0]["fields"][0])
+            field.update(field_id="FIELD-SPECIMEN-OTHER-001", column_name="other_id")
+            entities[0]["fields"].append(field)
+            entities[1]["constraints"][0]["referenced_field_ids"] = [field["field_id"]]
+
+        def nullable_primary(entities):
+            entities[0]["fields"][0]["nullable"] = True
+
+        def decimal_disagreement(entities):
+            entities[1]["fields"][2]["physical_type"] = "numeric(6,2)"
+
+        for mutate, expected_path, expected_message in (
+            (unequal_arity, "constraints[0].referenced_field_ids", "equal column counts"),
+            (nonunique_target, "constraints[0].referenced_field_ids", "primary or unique key"),
+            (nullable_primary, "fields[0].nullable", "nonnullable"),
+            (decimal_disagreement, "fields[2].physical_type", "precision and scale"),
+        ):
+            with self.subTest(case=mutate.__name__):
+                records = load_database_examples()
+                mutate(records["data-contract.json"]["entities"])
+                self.assertEqual([], validation.SchemaValidator(
+                    ROOT / "schemas" / "data-contract.schema.json"
+                ).validate(records["data-contract.json"]))
+                findings = validation._validate_database_examples(records)
+                self.assertTrue(any(
+                    expected_path in item.path and expected_message in item.message
+                    for item in findings
+                ), findings)
+
+    def test_database_contract_accepts_composite_unique_and_self_references(self) -> None:
+        for key_kind in ("primary", "unique"):
+            with self.subTest(key_kind=key_kind):
+                records = load_database_examples()
+                parent, child = records["data-contract.json"]["entities"]
+                extra = dict(parent["fields"][0])
+                extra.update(field_id="FIELD-SPECIMEN-OTHER-001", column_name="other_id")
+                parent["fields"].append(extra)
+                target_ids = [parent["fields"][0]["field_id"], extra["field_id"]]
+                if key_kind == "primary":
+                    parent["primary_key_field_ids"] = target_ids
+                else:
+                    parent["constraints"].append({
+                        "constraint_id": "CONSTRAINT-SPECIMEN-UNIQUE-001",
+                        "constraint_type": "unique", "field_ids": target_ids,
+                        "validation_state": "validated",
+                    })
+                child["constraints"][0]["field_ids"].append("FIELD-RESULT-ID-001")
+                child["constraints"][0]["referenced_field_ids"] = target_ids[::-1]
+                parent["constraints"].append({
+                    "constraint_id": "CONSTRAINT-SPECIMEN-SELF-001",
+                    "constraint_type": "foreign_key", "field_ids": target_ids,
+                    "referenced_entity_id": parent["entity_id"],
+                    "referenced_field_ids": target_ids, "validation_state": "validated",
+                })
+                child["fields"][2]["physical_type"] = "decimal(18,6)"
+                self.assertEqual([], validation.SchemaValidator(
+                    ROOT / "schemas" / "data-contract.schema.json"
+                ).validate(records["data-contract.json"]))
+                self.assertEqual([], validation._validate_database_examples(records))
+
+    def test_migration_receipt_binds_phase_identity_to_its_sequence(self) -> None:
+        records = load_database_examples()
+        phases = records["database-migration-receipt.json"]["phase_results"]
+        phases[0]["phase_id"], phases[1]["phase_id"] = phases[1]["phase_id"], phases[0]["phase_id"]
+        findings = validation._validate_database_examples(records)
+        self.assertTrue(any(
+            item.path == "examples/database-migration-receipt.json.phase_results"
+            and "phase order must match" in item.message
+            for item in findings
+        ), findings)
+
+    def test_database_numeric_diagnostics_preserve_structural_failure_reporting(self) -> None:
+        records = load_database_examples()
+        field = records["data-contract.json"]["entities"][1]["fields"][2]
+        field["physical_type"] = "numeric(" + "9" * 4400 + ",6)"
+        structural = validation.SchemaValidator(
+            ROOT / "schemas" / "data-contract.schema.json"
+        ).validate(records["data-contract.json"])
+        self.assertTrue(any("maxLength" in item.message for item in structural))
+        findings = validation._validate_database_examples(records)
+        self.assertTrue(any("precision and scale" in item.message for item in findings))
+        field["physical_type"] = "numeric(18,006)"
+        self.assertEqual([], validation._validate_database_examples(records))
 
     def test_destructive_migration_requires_scoped_approval(self) -> None:
         schema = ROOT / "schemas" / "database-migration-plan.schema.json"

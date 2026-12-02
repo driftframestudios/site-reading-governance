@@ -36,11 +36,11 @@ validation.
 | [`effect.schema.json`](effect.schema.json) | Attributable state effect, evidence mode, digests, and recovery |
 | [`call-receipt.schema.json`](call-receipt.schema.json) | Caller, operation, boundary decision, approval, effect, result, and resource audit |
 | [`claim-veracity.schema.json`](claim-veracity.schema.json) | Claim status, source band, verification, limitations, and recheck triggers |
-| [`practitioner-probe.schema.json`](practitioner-probe.schema.json) | Five-level probe, technical core, review surfaces, scenarios, and instruction yield |
+| [`practitioner-probe.schema.json`](practitioner-probe.schema.json) | Proficiency ladder, technical core, review surfaces, scenarios, and instruction yield |
 | [`machine-node.schema.json`](machine-node.schema.json) | Non-authorizing machine orientation, provenance, campaigns, contracts, and consumers |
 | [`first-receipt.schema.json`](first-receipt.schema.json) | Compact entry orientation, evidence posture, source permissions, and handoff |
 | [`promotion-receipt.schema.json`](promotion-receipt.schema.json) | Candidate readiness and a later observation of the accepted tagged release subject |
-| [`simulated-receipt-closure.schema.json`](simulated-receipt-closure.schema.json) | Executable future-reality closure of all four substantive receipt families |
+| [`simulated-receipt-closure.schema.json`](simulated-receipt-closure.schema.json) | Executable future-reality closure of the substantive receipt families |
 | [`simulation-assumption.schema.json`](simulation-assumption.schema.json) | Time-bounded assumption, basis, owner, and falsifiers |
 | [`receipt.schema.json`](receipt.schema.json) | Environment-bound assurance evidence |
 | [`acceptance.schema.json`](acceptance.schema.json) | Scientific, Quality, Regulatory, and other accountable decisions |
@@ -53,11 +53,18 @@ validation.
 | [`database-migration-receipt.schema.json`](database-migration-receipt.schema.json) | Plan-bound execution, phase outcomes, environment coordinate, measurements, and recovery evidence |
 | [`data-reconciliation.schema.json`](data-reconciliation.schema.json) | Cohort-bound exact comparisons, scientific invariants, exceptions, and accountable review |
 | [`database-release-manifest.schema.json`](database-release-manifest.schema.json) | Contract, ordered migration, receipt, acceptance, finding, and evidence-bundle release coordinate |
+| [`administrative-assurance.schema.json`](administrative-assurance.schema.json) | Candidate profile 0.1: source-bound evidence, population accounting, scoped review, and successor recovery |
 | [`common.schema.json`](common.schema.json) | Shared identifiers, actors, artifacts, metrics, and boundaries |
 
 [`../examples/example-map.json`](../examples/example-map.json) owns the mapping
 from each standalone record schema to its synthetic example. `common.schema.json`
 supplies shared definitions and therefore has no standalone example.
+
+Program owns the external database lifecycle 1.0.0 schema and semantic rules.
+Governance's [lifecycle receiver](../docs/DATABASE_LIFECYCLE_ASSURANCE.md)
+binds its reviewed package and schema bytes through a separate optional
+profile, then keeps declared operations distinct from configured execution
+and accountable acceptance.
 
 ### Contract invariants
 
@@ -65,7 +72,7 @@ supplies shared definitions and therefore has no standalone example.
   an explicit future gate.
 - Accepted receipts use observed evidence, organizational authority, and a
   named accountable approver.
-- A future-reality manifest can close all four substantive families inside the
+- A future-reality manifest can close the substantive families inside the
   simulation while environment-observed closure remains a separate evidence
   state.
 - Broad and irreversible operations require scoped approval before an
@@ -105,6 +112,25 @@ Date-time values carry an RFC 3339 timezone, migration evidence serializes
 instants in canonical UTC, and numeric values remain finite. Database contracts
 express native temporal and exact-numeric storage separately from interchange
 encoding.
+
+The repository's database example check also reconciles key
+membership, foreign-key column counts and declared target uniqueness,
+primary-key nullability, PostgreSQL numeric precision/scale, and each receipt
+phase's identity with its planned sequence. These are cross-record semantic
+checks in `tools/validate_governance.py`. Individual schema validation retains
+its structural scope; migrated catalog facts, engine-specific type
+compatibility, query plans, and restart observations come from the configured
+database receiver.
+
+The example aggregate first admits each record through its mapped schema.
+Structurally valid data contracts and migration plans retain their local
+semantic checks while the complete six-record family enables evidence-chain
+checks. Other admitted example families continue to report independent
+findings. Duplicate entity and phase identifiers retain their identity
+findings; reference checks wait for a unique target. Duplicate target-field
+identifiers likewise withhold the target-key decision. Authored phase and
+migration order remains significant. Each invocation prepares its identity
+and criterion membership sets locally and preserves the input records.
 
 ## Verify
 

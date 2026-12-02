@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import hashlib
 import html
 from html.parser import HTMLParser
@@ -534,16 +535,8 @@ def _verify_clean_source(source_root: Path) -> str:
     return revision
 
 
-def load_source_proof(
-    proof_path: Path,
-    source_root: Path,
-    *,
-    allow_fixture_standing: bool = False,
-) -> SourceProof:
-    """Validate one structured release proof and its source-worktree standing."""
-    proof_path = _reject_symlink_components(proof_path, "source proof")
-    source_root = _reject_symlink_components(source_root, "source root")
-    raw = load_json(proof_path)
+def _parse_source_proof(raw: Any) -> SourceProof:
+    """Admit the shared proof fields; the selected source owner proves standing."""
     if not isinstance(raw, dict):
         raise PagesBuildError("source proof must be one JSON object")
     if set(raw) != PROOF_FIELDS:
@@ -585,6 +578,19 @@ def load_source_proof(
         raise PagesBuildError("source proof release authority does not match Governance 2.2.0")
     if not SHA_PATTERN.fullmatch(proof.source_revision):
         raise PagesBuildError("sourceRevision must be one lowercase full Git SHA")
+    return proof
+
+
+def load_source_proof(
+    proof_path: Path,
+    source_root: Path,
+    *,
+    allow_fixture_standing: bool = False,
+) -> SourceProof:
+    """Validate one structured release proof and its source-worktree standing."""
+    proof_path = _reject_symlink_components(proof_path, "source proof")
+    source_root = _reject_symlink_components(source_root, "source root")
+    proof = _parse_source_proof(load_json(proof_path))
 
     resolved_source = source_root.resolve()
     if proof.standing == "clean":
@@ -1765,16 +1771,15 @@ def validate_site(
     proof_path: Path,
     *,
     allow_fixture_standing: bool = False,
+    _proof_loader: Callable[[], SourceProof] | None = None,
 ) -> dict[str, Any]:
     """Verify manifest authority, copied bytes, metadata, links, and digests."""
     output_root = _reject_symlink_components(output_root, "artifact root").resolve()
     source_root = _reject_symlink_components(source_root, "source root").resolve()
     proof_path = _reject_symlink_components(proof_path, "source proof")
-    proof = load_source_proof(
-        proof_path,
-        source_root,
-        allow_fixture_standing=allow_fixture_standing,
-    )
+    proof = (_proof_loader or (lambda: load_source_proof(
+        proof_path, source_root, allow_fixture_standing=allow_fixture_standing,
+    )))()
     manifest_path = output_root / "manifest.json"
     manifest = load_json(manifest_path)
     if not isinstance(manifest, dict) or set(manifest) != MANIFEST_FIELDS:
@@ -1841,6 +1846,28 @@ def validate_site(
     schemas = collect_schemas(source_root, proof)
     skills = collect_public_skills(source_root, proof)
     schema_families, projection_artifacts = collect_schema_families(source_root, proof)
+    actual_files = set(_artifact_file_paths(output_root, include_manifest=True))
+    actual_html = tuple(sorted(path for path in actual_files if path.endswith(".html")))
+    if actual_html != HTML_PATHS:
+        raise PagesBuildError("artifact HTML inventory differs from the publication contract")
+    expected_skill_paths = {"skills/index.html"}
+    for skill in skills:
+        expected_skill_paths.update({skill.page_path, skill.output_path})
+    actual_skill_paths = {path for path in actual_files if path.startswith("skills/")}
+    if actual_skill_paths != expected_skill_paths:
+        raise PagesBuildError("artifact skill paths differ from the accepted public set")
+    # The source authorizes membership; the artifact inventory attests its bytes.
+    expected_files = (
+        {"manifest.json", ".nojekyll", "assets/site.css"}
+        | set(HTML_PATHS)
+        | expected_skill_paths
+        | {schema.output_path for schema in schemas}
+        | set(projection_artifacts)
+    )
+    if cname is not None:
+        expected_files.add("CNAME")
+    if actual_files != expected_files:
+        raise PagesBuildError("artifact differs from source-owned publication membership")
     if manifest.get("schemas") != [schema.manifest_record() for schema in schemas]:
         raise PagesBuildError("manifest schema records differ from accepted source")
     for schema in schemas:
@@ -1895,21 +1922,6 @@ def validate_site(
     if manifest.get("digests") != expected_digests:
         raise PagesBuildError("manifest schema or content digest differs from the inventory")
 
-    actual_files = set(_artifact_file_paths(output_root, include_manifest=True))
-    declared_files = {item["path"] for item in actual_inventory} | {"manifest.json"}
-    if actual_files != declared_files:
-        raise PagesBuildError("artifact contains a file outside the closed inventory")
-    actual_html = tuple(sorted(path for path in actual_files if path.endswith(".html")))
-    if actual_html != HTML_PATHS:
-        raise PagesBuildError("artifact HTML inventory differs from the publication contract")
-    expected_skill_paths = {"skills/index.html"}
-    for skill in skills:
-        expected_skill_paths.update({skill.page_path, skill.output_path})
-    actual_skill_paths = {
-        path for path in actual_files if path.startswith("skills/")
-    }
-    if actual_skill_paths != expected_skill_paths:
-        raise PagesBuildError("artifact skill paths differ from the accepted public set")
     for record in expected_html:
         _validate_html_page(
             output_root,
@@ -1928,6 +1940,7 @@ def build_site(
     canonical_origin: str | None = None,
     cname: str | None = None,
     allow_fixture_standing: bool = False,
+    _proof_loader: Callable[[], SourceProof] | None = None,
 ) -> dict[str, Any]:
     """Build one new artifact directory and verify it before handoff."""
     source_root = _reject_symlink_components(source_root, "source root").resolve()
@@ -1939,11 +1952,12 @@ def build_site(
         raise PagesBuildError("output directory must remain outside the verified source worktree")
     if source_root.is_relative_to(output_root):
         raise PagesBuildError("output directory cannot contain the source worktree")
-    proof = load_source_proof(
-        proof_path,
-        source_root,
-        allow_fixture_standing=allow_fixture_standing,
-    )
+    # The confined adapter rechecks its admitted snapshot at these same gates.
+    # The public CLI retains the external, clean Git-worktree proof exclusively.
+    load_proof = _proof_loader or (lambda: load_source_proof(
+        proof_path, source_root, allow_fixture_standing=allow_fixture_standing,
+    ))
+    proof = load_proof()
     origin = normalize_canonical_origin(canonical_origin)
     normalized_cname = normalize_cname(cname, origin)
     schemas = collect_schemas(source_root, proof)
@@ -1989,12 +2003,10 @@ def build_site(
             source_root,
             proof_path,
             allow_fixture_standing=allow_fixture_standing,
+            _proof_loader=load_proof,
         )
-        load_source_proof(
-            proof_path,
-            source_root,
-            allow_fixture_standing=allow_fixture_standing,
-        )
+        if load_proof() != proof:
+            raise PagesBuildError("source proof changed during construction")
         os.replace(staging, output_root)
     return manifest
 

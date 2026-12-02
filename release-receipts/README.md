@@ -45,8 +45,9 @@ Git coordinate as well:
 python3 tools/validate_governance.py --verify-release-coordinate
 ```
 
-The first command establishes the registered historical receipt identities.
-The second establishes tag type, tag object, accepted subject, archive digest,
+`validate_governance.py` establishes the registered historical receipt identities.
+With `--verify-release-coordinate`, it also establishes tag type, tag object,
+accepted subject, archive digest,
 subject ancestry, and exact receipt-carrier bytes for the active observed
 release. Signature trust and hosted delivery retain their named evidence
 owners.

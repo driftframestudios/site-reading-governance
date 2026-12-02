@@ -118,6 +118,10 @@ The generated directory contains:
 - `CNAME` only when the build receives an explicit matching canonical origin
   and hostname.
 
+The verifier derives the permitted file inventory from the selected source
+and checks the artifact against it. The manifest records the identity of
+the files that the build delivered.
+
 Every internal visitor link is relative. Every repository source link contains
 the named repository and complete accepted SHA. Every artifact entry is a
 self-contained regular file. Every HTML page carries organization author and

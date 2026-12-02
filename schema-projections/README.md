@@ -14,11 +14,13 @@ coverage ledger records which constraints each representation carries directly
 and which remain with JSON Schema.
 
 Projection checks establish structural and semantic agreement with the selected
-source bytes. A later release decision owns any standing change.
+source bytes. The [Pages artifact verifier](../docs/GOVERNANCE_PAGES.md#artifact-contract)
+also checks the inventory against files declared by source. The promotion
+receipt establishes release standing.
 
 ## Use
 
-`promotion-receipt/v1.0.0/` contains two authored records:
+`promotion-receipt/v1.0.0/` contains these authored records:
 
 - [`promotion-receipt.graphql`](promotion-receipt/v1.0.0/promotion-receipt.graphql)
   describes a read-only GraphQL interface for promotion-receipt inspection; and
@@ -45,14 +47,17 @@ returning bytes.
 
 ## Verify
 
-From the repository root, install the exact parser versions and run the focused
-proof:
+From the repository root, use `uv` to prepare an isolated Python 3.12
+environment with the hash-locked parser versions, then run the focused proof.
+The environment lives beside the checkout; its first preparation needs access
+to the selected Python interpreter and package registry or a prepared cache.
 
 ```bash
-python3 -m pip install --disable-pip-version-check --require-hashes \
-  -r requirements-projections.txt
-python3 tools/schema_projections.py
-python3 -m unittest tests.test_schema_projections -v
+uv venv --python 3.12 ../governance-projection-venv
+uv pip sync --python ../governance-projection-venv/bin/python \
+  --require-hashes requirements-projections.txt
+../governance-projection-venv/bin/python tools/schema_projections.py
+../governance-projection-venv/bin/python -m unittest tests.test_schema_projections -v
 ```
 
 These checks establish deterministic YAML equality, GraphQL composition and

@@ -6,6 +6,21 @@ The format follows Keep a Changelog, and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+- Admit projection files against declarations owned by source. Validate
+  example shapes before dependent semantic checks while preserving independent
+  findings for admitted records.
+
+- Add source-bound assurance and database lifecycle examples. Validate the
+  complete projection example family before preparing the confined build.
+- Clarify tenant scope and the owners of schema, projection, and automation
+  evidence, and guide reviewers to the validation that covers each change.
+- Lock the candidate projection build to GraphQL Core 3.3.2. The existing
+  release line retains its own reviewed parser pin.
+
+- Qualified the shared Vale rules on synthetic Markdown and Python. Target-state
+  feedback now distinguishes a concrete follow-up action from a vague pointer.
+  The qualifier preserves repeated findings and reports incomplete engine runs.
+
 ## [2.2.0] — 2026-09-04
 
 - Prepared the Governance 2.2.0 candidate with a fresh promotion receipt,
