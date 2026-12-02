@@ -6,6 +6,11 @@ The format follows Keep a Changelog, and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+- Add source-bound assurance and database lifecycle examples. Validate the
+  complete projection example family before preparing the confined build.
+- Clarify tenant scope and the owners of schema, projection, and automation
+  evidence. Update the PR template and lock the reviewed projection parser.
+
 - Qualified the shared Vale rules on synthetic Markdown and Python. Target-state
   feedback now distinguishes a concrete follow-up action from a vague pointer.
   The qualifier preserves repeated findings and reports incomplete engine runs.
